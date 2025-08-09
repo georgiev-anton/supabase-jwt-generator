@@ -1,0 +1,22 @@
+{
+  "title": "Supabase JWT Generator",
+  "subtitle": "Generate JWT secrets and tokens for your Supabase project",
+  "generate": "Generate New Tokens",
+  "generations": "Generations",
+  "hide": "Hide",
+  "show": "Show",
+  "secrets": "Secrets",
+  "copyAll": "Copy All as ENV",
+  "copied": "Copied!",
+  "jwtSecret": "JWT Secret",
+  "anonKey": "Anonymous Key",
+  "serviceRoleKey": "Service Role Key",
+  "copy": "Copy",
+  "securityTitle": "Security Warning",
+  "securityText": "Keep your JWT secret and service role key secure. Never expose them in client-side code or public repositories.",
+  "footer": "This tool generates JWT tokens compatible with Supabase. All generation happens in your browser - no data is sent to external servers.",
+  "langEn": "EN",
+  "langRu": "RU"
+}
+
+

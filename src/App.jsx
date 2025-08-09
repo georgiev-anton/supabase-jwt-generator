@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Copy, RefreshCw, Key, Shield, Eye, EyeOff } from 'lucide-react';
 import './App.css';
+import en from '../messages/en.json';
 
 const SupabaseJWTGenerator = () => {
   const [tokens, setTokens] = useState({ jwtSecret: '', anonKey: '', serviceRoleKey: '' });
   const [showSecrets, setShowSecrets] = useState(true);
   const [copied, setCopied] = useState('');
   const [generationCount, setGenerationCount] = useState(0);
+  const t = (key) => en[key] || key;
 
   // Simple HMAC-SHA256 implementation for JWT signing
   const generateHmacSha256 = async (message, secret) => {
@@ -112,147 +114,131 @@ SERVICE_ROLE_KEY=${tokens.serviceRoleKey}`;
   };
 
   return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-6">
-        <div className="max-w-4xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center mb-4">
-              <Shield className="w-12 h-12 text-green-600 mr-3" />
-              <h1 className="text-4xl font-bold text-gray-800">Supabase JWT Generator</h1>
-            </div>
-            <p className="text-gray-600 text-lg">
-              Generate JWT secrets and tokens for your Supabase project
-            </p>
-          </div>
-
-          {/* Generate Button */}
-          <div className="text-center mb-8">
-            <div className="flex flex-col items-center space-y-4">
-              <button
-                  onClick={generateTokens}
-                  className="inline-flex items-center px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105"
-              >
-                <RefreshCw className="w-5 h-5 mr-2" />
-                Generate New Tokens
-              </button>
-              {generationCount > 0 && (
-                  <div className="bg-white px-4 py-2 rounded-lg shadow-sm">
-                <span className="text-gray-600 text-sm">
-                  Generations: <span className="font-semibold text-green-600">{generationCount}</span>
-                </span>
-                  </div>
-              )}
+    <div className="min-h-screen bg-background text-foreground p-4">
+      <div className="mx-auto w-full max-w-2xl space-y-4">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Shield className="w-6 h-6 text-primary" />
+            <div>
+              <h1 className="text-lg font-semibold leading-tight">{t('title')}</h1>
+              <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
             </div>
           </div>
+          <div />
+        </div>
 
-          {/* Results */}
-          {tokens.jwtSecret && (
-              <div className="space-y-6">
-                {/* Controls */}
-                <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-md">
-                  <div className="flex items-center space-x-4">
-                    <button
-                        onClick={() => setShowSecrets(!showSecrets)}
-                        className="flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
-                    >
-                      {showSecrets ? <EyeOff className="w-4 h-4 mr-2" /> : <Eye className="w-4 h-4 mr-2" />}
-                      {showSecrets ? 'Hide' : 'Show'} Secrets
-                    </button>
-                  </div>
-                  <button
-                      onClick={copyAllTokens}
-                      className="flex items-center px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    {copied === 'all' ? 'Copied!' : 'Copy All as ENV'}
-                  </button>
-                </div>
+        {/* Controls */}
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap rounded-lg border border-border bg-card p-3">
+          <button
+            onClick={generateTokens}
+            className="inline-flex shrink-0 items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:opacity-90"
+          >
+            <RefreshCw className="w-4 h-4" />
+            {t('generate')}
+          </button>
 
-                {/* JWT Secret */}
-                <div className="bg-white p-6 rounded-xl shadow-md">
-                  <div className="flex items-center mb-3">
-                    <Key className="w-5 h-5 text-orange-500 mr-2" />
-                    <h3 className="text-lg font-semibold text-gray-800">JWT Secret</h3>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg mb-3">
-                    <code className="text-sm text-gray-700 break-all font-mono">
-                      {showSecrets ? tokens.jwtSecret : '••••••••••••••••••••••••••••••••'}
-                    </code>
-                  </div>
-                  <button
-                      onClick={() => copyToClipboard(tokens.jwtSecret, 'jwt')}
-                      className="flex items-center px-4 py-2 bg-orange-100 hover:bg-orange-200 text-orange-700 rounded-lg transition-colors"
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    {copied === 'jwt' ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
+          <button
+            onClick={() => setShowSecrets(!showSecrets)}
+            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border bg-secondary px-3 py-2 text-xs font-medium hover:bg-secondary/80"
+          >
+            {showSecrets ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showSecrets ? t('hide') : t('show')} {t('secrets')}
+          </button>
 
-                {/* Anon Key */}
-                <div className="bg-white p-6 rounded-xl shadow-md">
-                  <div className="flex items-center mb-3">
-                    <Shield className="w-5 h-5 text-blue-500 mr-2" />
-                    <h3 className="text-lg font-semibold text-gray-800">Anonymous Key</h3>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg mb-3">
-                    <code className="text-sm text-gray-700 break-all font-mono">
-                      {showSecrets ? tokens.anonKey : '••••••••••••••••••••••••••••••••'}
-                    </code>
-                  </div>
-                  <button
-                      onClick={() => copyToClipboard(tokens.anonKey, 'anon')}
-                      className="flex items-center px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition-colors"
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    {copied === 'anon' ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
-
-                {/* Service Role Key */}
-                <div className="bg-white p-6 rounded-xl shadow-md">
-                  <div className="flex items-center mb-3">
-                    <Key className="w-5 h-5 text-red-500 mr-2" />
-                    <h3 className="text-lg font-semibold text-gray-800">Service Role Key</h3>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg mb-3">
-                    <code className="text-sm text-gray-700 break-all font-mono">
-                      {showSecrets ? tokens.serviceRoleKey : '••••••••••••••••••••••••••••••••'}
-                    </code>
-                  </div>
-                  <button
-                      onClick={() => copyToClipboard(tokens.serviceRoleKey, 'service')}
-                      className="flex items-center px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition-colors"
-                  >
-                    <Copy className="w-4 h-4 mr-2" />
-                    {copied === 'service' ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
-
-                {/* Warning */}
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-xl">
-                  <div className="flex">
-                    <div className="flex-shrink-0">
-                      <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="ml-3">
-                      <h3 className="text-sm font-medium text-yellow-800">Security Warning</h3>
-                      <div className="mt-2 text-sm text-yellow-700">
-                        <p>Keep your JWT secret and service role key secure. Never expose them in client-side code or public repositories.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-          )}
-
-          {/* Footer */}
-          <div className="mt-12 text-center text-gray-500 text-sm">
-            <p>This tool generates JWT tokens compatible with Supabase. All generation happens in your browser - no data is sent to external servers.</p>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={copyAllTokens}
+              className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-secondary/60"
+            >
+              <Copy className="w-4 h-4" />
+              {copied === 'all' ? t('copied') : t('copyAll')}
+            </button>
+            {generationCount > 0 && (
+              <span className="inline-flex items-center rounded-md border border-border px-2 py-1 text-xs text-muted-foreground">
+                {t('generations')}: <span className="ml-1 font-semibold text-foreground">{generationCount}</span>
+              </span>
+            )}
           </div>
         </div>
+
+        {/* Results */}
+        {tokens.jwtSecret && (
+          <div className="grid gap-3">
+            {/* JWT Secret */}
+            <div className="rounded-lg border border-border bg-card p-3">
+              <div className="mb-2 flex items-center gap-2">
+                <Key className="w-4 h-4 text-orange-400" />
+                <h3 className="text-sm font-medium">{t('jwtSecret')}</h3>
+              </div>
+              <div className="flex items-start gap-2 rounded-md border border-border bg-muted/20 p-2">
+                <code className="flex-1 overflow-x-auto break-all text-xs leading-relaxed">
+                  {showSecrets ? tokens.jwtSecret : '••••••••••••••••••••••••••••••••'}
+                </code>
+                <button
+                  onClick={() => copyToClipboard(tokens.jwtSecret, 'jwt')}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border px-2 py-1 text-xs hover:bg-secondary/60"
+                >
+                  <Copy className="w-4 h-4" />
+                  {copied === 'jwt' ? t('copied') : t('copy')}
+                </button>
+              </div>
+            </div>
+
+            {/* Anon Key */}
+            <div className="rounded-lg border border-border bg-card p-3">
+              <div className="mb-2 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-blue-400" />
+                <h3 className="text-sm font-medium">{t('anonKey')}</h3>
+              </div>
+              <div className="flex items-start gap-2 rounded-md border border-border bg-muted/20 p-2">
+                <code className="flex-1 overflow-x-auto break-all text-xs leading-relaxed">
+                  {showSecrets ? tokens.anonKey : '••••••••••••••••••••••••••••••••'}
+                </code>
+                <button
+                  onClick={() => copyToClipboard(tokens.anonKey, 'anon')}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border px-2 py-1 text-xs hover:bg-secondary/60"
+                >
+                  <Copy className="w-4 h-4" />
+                  {copied === 'anon' ? t('copied') : t('copy')}
+                </button>
+              </div>
+            </div>
+
+            {/* Service Role Key */}
+            <div className="rounded-lg border border-border bg-card p-3">
+              <div className="mb-2 flex items-center gap-2">
+                <Key className="w-4 h-4 text-red-400" />
+                <h3 className="text-sm font-medium">{t('serviceRoleKey')}</h3>
+              </div>
+              <div className="flex items-start gap-2 rounded-md border border-border bg-muted/20 p-2">
+                <code className="flex-1 overflow-x-auto break-all text-xs leading-relaxed">
+                  {showSecrets ? tokens.serviceRoleKey : '••••••••••••••••••••••••••••••••'}
+                </code>
+                <button
+                  onClick={() => copyToClipboard(tokens.serviceRoleKey, 'service')}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border px-2 py-1 text-xs hover:bg-secondary/60"
+                >
+                  <Copy className="w-4 h-4" />
+                  {copied === 'service' ? t('copied') : t('copy')}
+                </button>
+              </div>
+            </div>
+
+            {/* Warning */}
+            <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3">
+              <h3 className="mb-1 text-xs font-medium text-yellow-400">{t('securityTitle')}</h3>
+              <p className="text-xs text-yellow-200/90">{t('securityText')}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Footer */}
+        <div className="pt-2 text-center text-xs text-muted-foreground">
+          <p>{t('footer')}</p>
+        </div>
       </div>
+    </div>
   );
 };
 
